@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Responsive Adaptations & Print Styles
+   Desktop, Laptop, Tablet, Mobile Breakpoints
+   ========================================================================== */
+
+/* Tablet & Smaller Laptops (<= 1100px) */
+@media (max-width: 1100px) {
+  .charts-grid-primary {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid-secondary {
+    grid-template-columns: 1fr;
+  }
+
+  .review-split-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bill-preview-pane {
+    position: relative;
+    top: 0;
+  }
+
+  .preview-canvas-wrapper {
+    height: 380px;
+  }
+
+  .review-totals-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-tables-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablet (<= 900px) */
+@media (max-width: 900px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -260px;
+    top: 0;
+    bottom: 0;
+    z-index: 1000;
+    box-shadow: var(--shadow-xl);
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sidebar.mobile-open {
+    left: 0;
+  }
+
+  /* Overlay behind mobile drawer */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+  }
+
+  .sidebar-backdrop.active {
+    display: block;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .content-body {
+    padding: 16px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile Devices (<= 640px) */
+@media (max-width: 640px) {
+  .topbar-left {
+    max-width: 100%;
+  }
+
+  .topbar-right .topbar-badge {
+    display: none;
+  }
+
+  .search-input {
+    width: 140px;
+  }
+
+  .search-input:focus {
+    width: 200px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .page-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-toolbar-left,
+  .table-toolbar-right {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .table-search-input {
+    max-width: 100%;
+  }
+
+  .ai-chat-window {
+    width: calc(100vw - 32px);
+    right: -8px;
+    bottom: 64px;
+    height: 480px;
+  }
+
+  .form-grid-2,
+  .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .review-action-footer {
+    flex-direction: column;
+  }
+
+  .review-action-footer .btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Print Stylesheet for Invoices & Reports
+   ========================================================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .page-actions,
+  .table-toolbar,
+  .table-pagination,
+  .ai-assistant-widget,
+  .btn,
+  .toast-container {
+    display: none !important;
+  }
+
+  .main-wrapper,
+  .content-body {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .card,
+  .table-card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+  }
+}

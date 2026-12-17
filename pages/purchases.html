@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purchases Management - FMCG Retail Analytics</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="mainTopbar"></header>
+
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">Purchase Register & Invoices</h1>
+            <p class="page-subtitle">Track inbound factory bills, GST input tax credits, and manufacturer settlements</p>
+          </div>
+          <div class="page-actions">
+            <a href="bill-scanner.html" class="btn btn-ai-magic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+              Scan Inbound Bill
+            </a>
+          </div>
+        </div>
+
+        <!-- Purchases Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Total Purchase Bills</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-main);" id="statTotalPurchases">₹0</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Paid to Manufacturers</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--success);" id="statPaidPurchases">₹0</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Pending Supplier Payables</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--warning);" id="statPendingPurchases">₹0</div>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <div class="table-search-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" class="table-search-input" id="searchPurchases" placeholder="Search invoice #, supplier...">
+              </div>
+            </div>
+            <div class="table-toolbar-right">
+              <select class="filter-select" id="filterSupplier">
+                <option value="">All Suppliers</option>
+              </select>
+              <select class="filter-select" id="filterPaymentStatus">
+                <option value="">All Statuses</option>
+                <option value="paid">Fully Paid</option>
+                <option value="partial">Partially Paid</option>
+                <option value="pending">Pending Credit</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnExportPurchasesCSV">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="purchasesTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="invoice">Invoice #</th>
+                  <th class="sortable" data-sort="supplier">Supplier</th>
+                  <th class="sortable" data-sort="date">Date</th>
+                  <th>Items</th>
+                  <th class="text-right sortable" data-sort="subtotal">Subtotal</th>
+                  <th class="text-right">Tax (GST)</th>
+                  <th class="text-right sortable" data-sort="amount">Grand Total</th>
+                  <th>Payment Status</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="purchasesTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <span id="purchasesCountDisplay">Showing 0 invoices</span>
+            <div class="pagination-controls" id="purchasesPagination"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- View Purchase Invoice Modal -->
+  <div class="modal-overlay" id="viewPurchaseModal">
+    <div class="modal-container modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Purchase Tax Invoice Details
+        </h3>
+        <button class="btn-modal-close" onclick="closeModal('viewPurchaseModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="purchaseInvoicePrintArea">
+        <div id="purchaseModalContent">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('viewPurchaseModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          Print Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/purchases.js"></script>
+</body>
+</html>

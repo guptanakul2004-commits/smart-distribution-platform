@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Godown Inventory Management - FMCG Retail Analytics</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="mainTopbar"></header>
+
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">Godown Inventory & Stock Levels</h1>
+            <p class="page-subtitle">Track stock formula (Opening + Inbound - Sales - Damaged), reorder levels, and valuation</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-secondary" id="btnOpenAdjustStockModal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Adjust Damaged / Audit Stock
+            </button>
+            <a href="bill-scanner.html" class="btn btn-ai-magic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+              Inbound Restock (Scan Bill)
+            </a>
+          </div>
+        </div>
+
+        <!-- Stock Valuation KPI Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Stock Valuation (At Cost)</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-main);" id="statInvCostValue">₹0</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Total capital invested in godown</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Retail Market Value</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--primary);" id="statInvRetailValue">₹0</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Realizable revenue at selling prices</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Potential Gross Margin</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--success);" id="statInvPotentialProfit">₹0</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Unrealized warehouse inventory profit</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Low / Critical Stock Items</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--danger);" id="statInvLowCount">0</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Urgent factory replenishment needed</div>
+          </div>
+        </div>
+
+        <!-- Inventory Table Card -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <div class="table-search-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" class="table-search-input" id="searchInventory" placeholder="Search product name, category, SKU...">
+              </div>
+            </div>
+            <div class="table-toolbar-right">
+              <select class="filter-select" id="filterInvStatus">
+                <option value="">All Stock Statuses</option>
+                <option value="healthy">Healthy Stock</option>
+                <option value="low">Low Stock (Reorder)</option>
+                <option value="critical">Critical Stock</option>
+                <option value="out_of_stock">Out of Stock</option>
+              </select>
+              <select class="filter-select" id="filterInvCategory">
+                <option value="">All Categories</option>
+                <option value="Toast">Toast</option>
+                <option value="Cream Roll">Cream Roll</option>
+                <option value="Biscuits">Biscuits</option>
+                <option value="Cookies">Cookies</option>
+                <option value="Namkeen">Namkeen</option>
+                <option value="Bakery">Bakery</option>
+                <option value="Beverages">Beverages</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnExportInventoryCSV">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="inventoryTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="id">SKU</th>
+                  <th class="sortable" data-sort="name">Product Name</th>
+                  <th>Category</th>
+                  <th class="text-right">Opening</th>
+                  <th class="text-right" style="color:var(--success);">Inbound (+)</th>
+                  <th class="text-right" style="color:var(--primary);">Sold (-)</th>
+                  <th class="text-right" style="color:var(--danger);">Damaged</th>
+                  <th class="text-right sortable" data-sort="stock">Current Stock</th>
+                  <th class="text-right">Reorder Level</th>
+                  <th class="text-right sortable" data-sort="val">Stock Value (₹)</th>
+                  <th>Status</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <span id="inventoryCountDisplay">Showing 0 products</span>
+            <div class="pagination-controls" id="inventoryPagination"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Stock Adjustment Modal -->
+  <div class="modal-overlay" id="adjustStockModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Record Stock Adjustment</h3>
+        <button class="btn-modal-close" onclick="closeModal('adjustStockModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="adjustStockForm">
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label">Select Product <span class="required">*</span></label>
+            <select class="form-select" id="adjustProductSelect" required></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Adjustment Type <span class="required">*</span></label>
+              <select class="form-select" id="adjustTypeSelect">
+                <option value="damage">Damaged Stock (Damage/Breakage/Pest)</option>
+                <option value="addition">Direct Godown Addition</option>
+                <option value="correction">Physical Audit Correction</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quantity Units <span class="required">*</span></label>
+              <input type="number" class="form-input" id="adjustQty" min="1" value="5" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reason / Observation Notes</label>
+            <textarea class="form-textarea" id="adjustNotes" placeholder="e.g. Transit carton squashed during rain, rodent bite, or physical count mismatch..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('adjustStockModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitStockAdjust">Apply Adjustment</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/inventory.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales & Billing - FMCG Retail Analytics Platform</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="mainTopbar"></header>
+
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">Retailer Sales & Billing Hub</h1>
+            <p class="page-subtitle">Generate GST delivery invoices, decrement godown stock, and manage market receivables</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" id="btnOpenNewSaleModal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              Create New Sale
+            </button>
+          </div>
+        </div>
+
+        <!-- Sales KPI Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Total Sales Value</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-main);" id="statSalesTotal">₹0</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Cash & UPI Collected</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--success);" id="statSalesCollected">₹0</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Market Outstanding Due</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--warning);" id="statSalesOutstanding">₹0</div>
+          </div>
+        </div>
+
+        <!-- Sales Table Card -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <div class="table-search-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" class="table-search-input" id="searchSales" placeholder="Search invoice #, retailer, area...">
+              </div>
+            </div>
+            <div class="table-toolbar-right">
+              <select class="filter-select" id="filterArea">
+                <option value="">All Territories</option>
+                <option value="Orai">Orai</option>
+                <option value="Jalaun">Jalaun</option>
+                <option value="Jhansi">Jhansi</option>
+                <option value="Konch">Konch</option>
+                <option value="Rath">Rath</option>
+                <option value="Kalpi">Kalpi</option>
+                <option value="Maudaha">Maudaha</option>
+              </select>
+              <select class="filter-select" id="filterSalesStatus">
+                <option value="">All Statuses</option>
+                <option value="paid">Fully Paid</option>
+                <option value="partial">Partially Paid</option>
+                <option value="pending">Pending Credit</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnExportSalesCSV">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="salesTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="invoice">Invoice #</th>
+                  <th class="sortable" data-sort="retailer">Retailer / Shop</th>
+                  <th class="sortable" data-sort="area">Area</th>
+                  <th class="sortable" data-sort="date">Date</th>
+                  <th class="text-right sortable" data-sort="amount">Amount</th>
+                  <th class="text-right">Paid</th>
+                  <th class="text-right">Balance</th>
+                  <th>Payment Mode</th>
+                  <th>Status</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <span id="salesCountDisplay">Showing 0 invoices</span>
+            <div class="pagination-controls" id="salesPagination"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Create New Sale Invoice Modal -->
+  <div class="modal-overlay" id="newSaleModal">
+    <div class="modal-container modal-xl">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+          Create Sales Invoice to Retailer
+        </h3>
+        <button class="btn-modal-close" onclick="closeModal('newSaleModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="newSaleForm">
+          <!-- Retailer & Invoice Meta Row -->
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label">Select Retailer / Customer <span class="required">*</span></label>
+              <select class="form-select" id="saleRetailerSelect" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Invoice Number</label>
+              <input type="text" class="form-input" id="saleInvoiceNo" readonly style="background:#f1f5f9;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Invoice Date <span class="required">*</span></label>
+              <input type="date" class="form-input" id="saleInvoiceDate" required>
+            </div>
+          </div>
+
+          <!-- Retailer Info Banner -->
+          <div id="retailerInfoBanner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong id="bannerShopName">Shop</strong> • <span id="bannerArea">Area</span> • Phone: <span id="bannerPhone">999</span>
+            </div>
+            <div>
+              Current Due: <strong id="bannerOutstanding" style="color:var(--danger);">₹0</strong> • Credit Limit: <span id="bannerCreditLimit">₹0</span>
+            </div>
+          </div>
+
+          <!-- Product Line Items Builder -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 style="font-size:14px; font-weight:700;">Invoice Line Items</h4>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddSaleItemRow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              + Add Product Row
+            </button>
+          </div>
+
+          <div class="table-responsive" style="margin-bottom:16px;">
+            <table class="review-items-table" id="saleItemsTable">
+              <thead>
+                <tr>
+                  <th style="min-width: 240px;">Select Product (Available Godown Stock)</th>
+                  <th style="width: 80px;">Qty</th>
+                  <th style="width: 70px;">Unit</th>
+                  <th style="width: 90px;">Price (₹)</th>
+                  <th style="width: 70px;">Disc %</th>
+                  <th style="width: 70px;">GST %</th>
+                  <th style="width: 100px; text-align: right;">Total (₹)</th>
+                  <th style="width: 40px;"></th>
+                </tr>
+              </thead>
+              <tbody id="saleItemsBody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Totals & Payment Grid -->
+          <div class="review-totals-grid">
+            <div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Payment Mode</label>
+                  <select class="form-select" id="salePaymentMode">
+                    <option value="Cash">Cash (Immediate)</option>
+                    <option value="UPI">UPI / QR Code</option>
+                    <option value="Bank Transfer">Bank Transfer / NEFT</option>
+                    <option value="Credit" selected>Credit (Pay Later)</option>
+                    <option value="Cheque">Cheque</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Initial Amount Paid Now (₹)</label>
+                  <input type="number" step="0.01" class="form-input" id="salePaidAmount" value="0">
+                </div>
+              </div>
+            </div>
+
+            <div class="totals-breakdown-card">
+              <div class="total-row">
+                <span>Subtotal:</span>
+                <strong id="saleSubtotalDisplay">₹0.00</strong>
+              </div>
+              <div class="total-row">
+                <span>Total Discount:</span>
+                <span id="saleDiscountDisplay" style="color:var(--danger);">-₹0.00</span>
+              </div>
+              <div class="total-row">
+                <span>CGST:</span>
+                <span id="saleCgstDisplay">₹0.00</span>
+              </div>
+              <div class="total-row">
+                <span>SGST:</span>
+                <span id="saleSgstDisplay">₹0.00</span>
+              </div>
+              <div class="total-row grand-total">
+                <span>Grand Total:</span>
+                <span id="saleGrandTotalDisplay" style="color:var(--primary);">₹0.00</span>
+              </div>
+              <div class="total-row" style="color:var(--warning-hover); font-weight:700;">
+                <span>Balance Added to Credit:</span>
+                <span id="saleBalanceDisplay">₹0.00</span>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('newSaleModal')">Cancel</button>
+        <button type="button" class="btn btn-success btn-lg" id="btnSubmitSale">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Record Sale & Deduct Stock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Sales Invoice Modal -->
+  <div class="modal-overlay" id="viewSaleModal">
+    <div class="modal-container modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Retailer Tax Invoice Preview</h3>
+        <button class="btn-modal-close" onclick="closeModal('viewSaleModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="saleModalContent">
+        <!-- Dynamically rendered printable invoice -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('viewSaleModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          Print Invoice & Delivery Slip
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/sales.js"></script>
+</body>
+</html>

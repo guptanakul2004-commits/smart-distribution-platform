@@ -1,0 +1,33 @@
+/* Dark Mode Overrides */
+:root.dark {
+  --bg-page: #0f172a;
+  --bg-card: #1e293b;
+  --bg-subtle: #334155;
+  --bg-hover: #475569;
+  --text-main: #f8fafc;
+  --text-muted: #cbd5e1;
+  --text-light: #e2e8f0;
+  --sidebar-bg: #1e293b;
+  --sidebar-surface: #334155;
+  --sidebar-text: #cbd5e1;
+  --sidebar-active-bg: #3b82f6;
+  --header-height: 68px; /* unchanged */
+}
+
+/* Adjust icons and borders for dark mode */
+body.dark {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+}
+
+/* Ensure cards inherit dark background */
+.card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+/* Sidebar text adjustments */
+.sidebar {
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
+}

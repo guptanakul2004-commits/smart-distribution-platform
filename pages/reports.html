@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Financial Statements - FMCG Retail Analytics</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="mainTopbar"></header>
+
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">Executive Reports & Audit Statements</h1>
+            <p class="page-subtitle">Generate regulatory GST summaries, Profit & Loss statements, and territory sales intelligence</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              Print Current Report
+            </button>
+            <button type="button" class="btn btn-primary" id="btnExportReportCSV">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export Report Data (CSV)
+            </button>
+          </div>
+        </div>
+
+        <!-- Report Selector Toolbar -->
+        <div class="card" style="padding:16px 20px; margin-bottom:20px;">
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;">
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+              <label style="font-weight:700; font-size:13px; color:var(--text-main);">Select Report Type:</label>
+              <select class="form-select" id="reportTypeSelect" style="width:280px;">
+                <option value="pnl">Profit & Loss Statement (COGS & Net Profit)</option>
+                <option value="sales">Sales Register & Area Breakdown</option>
+                <option value="purchases">Inbound Purchases & Factory Invoices</option>
+                <option value="inventory">Inventory Stock Valuation & Reorder Analysis</option>
+                <option value="retailers">Retailer Performance & Aging Due</option>
+                <option value="gst">GST Tax Reconciliation (B2B Input vs Output)</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span style="font-size:12px; color:var(--text-muted);">Period:</span>
+              <select class="form-select" id="reportPeriodSelect" style="width:140px;">
+                <option value="month">Current Month</option>
+                <option value="quarter">This Quarter</option>
+                <option value="year">Full Fiscal Year</option>
+                <option value="all">All-Time</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rendered Dynamic Report Container -->
+        <div class="table-card" id="reportContentArea">
+          <!-- Dynamically populated by reports.js -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/reports.js"></script>
+</body>
+</html>

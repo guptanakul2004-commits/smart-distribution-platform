@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Distributor Dashboard - FMCG Retail Analytics Platform</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- Chart.js for interactive analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <!-- Topbar -->
+      <header class="topbar" id="mainTopbar"></header>
+
+      <!-- Content Body -->
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">Executive Distribution Dashboard</h1>
+            <p class="page-subtitle">Real-time FMCG sales velocity, godown inventory levels, and retailer credit ledger</p>
+          </div>
+          <div class="page-actions">
+            <a href="bill-scanner.html" class="btn btn-ai-magic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+              AI Bill Scanner
+            </a>
+            <a href="sales.html?action=new" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              New Sale Invoice
+            </a>
+          </div>
+        </div>
+
+        <!-- Low Stock Alert Banner (Dynamic) -->
+        <div class="low-stock-banner" id="lowStockBanner" style="display: none;">
+          <div class="low-stock-left">
+            <div class="low-stock-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="low-stock-text" id="lowStockTitle">Low Stock Warning</div>
+              <div class="low-stock-subtext" id="lowStockDesc">Certain high-velocity FMCG items are below safety reorder threshold.</div>
+            </div>
+          </div>
+          <a href="bill-scanner.html" class="btn btn-primary btn-sm" style="background:#b45309; border-color:#b45309;">
+            Scan Inbound Bill to Restock &rarr;
+          </a>
+        </div>
+
+        <!-- KPI Metrics Grid (8 Primary Distributor Metrics) -->
+        <section class="kpi-grid">
+          <!-- 1. Total Sales -->
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-top">
+              <span class="kpi-title">Total Sales</span>
+              <div class="kpi-icon icon-blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiTotalSales">₹0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-up">▲ 14.2%</span>
+              <span class="kpi-period">vs last month</span>
+            </div>
+          </div>
+
+          <!-- 2. Total Purchases -->
+          <div class="kpi-card kpi-purple">
+            <div class="kpi-top">
+              <span class="kpi-title">Total Purchases</span>
+              <div class="kpi-icon icon-purple">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiTotalPurchases">₹0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-up">▲ 8.5%</span>
+              <span class="kpi-period">manufacturing intake</span>
+            </div>
+          </div>
+
+          <!-- 3. Gross Profit -->
+          <div class="kpi-card kpi-green">
+            <div class="kpi-top">
+              <span class="kpi-title">Gross Profit</span>
+              <div class="kpi-icon icon-green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiGrossProfit">₹0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-up">▲ 16.8%</span>
+              <span class="kpi-period" id="kpiProfitMargin">25.4% margin</span>
+            </div>
+          </div>
+
+          <!-- 4. Current Inventory Value -->
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-top">
+              <span class="kpi-title">Current Inventory Value</span>
+              <div class="kpi-icon icon-blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiInventoryValue">₹0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-up">At cost</span>
+              <span class="kpi-period">in Orai Godown</span>
+            </div>
+          </div>
+
+          <!-- 5. Outstanding Amount -->
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-top">
+              <span class="kpi-title">Retailer Outstanding</span>
+              <div class="kpi-icon icon-amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiOutstanding">₹0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-down">⚠ Pending</span>
+              <span class="kpi-period">market receivables</span>
+            </div>
+          </div>
+
+          <!-- 6. Retailers Count -->
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-top">
+              <span class="kpi-title">Active Retailers</span>
+              <div class="kpi-icon icon-blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiRetailersCount">0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-up">▲ 5 Shops</span>
+              <span class="kpi-period">across 5 territories</span>
+            </div>
+          </div>
+
+          <!-- 7. Low Stock Products -->
+          <div class="kpi-card kpi-red">
+            <div class="kpi-top">
+              <span class="kpi-title">Low Stock SKUs</span>
+              <div class="kpi-icon icon-red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiLowStock">0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-down">Action needed</span>
+              <span class="kpi-period">below reorder level</span>
+            </div>
+          </div>
+
+          <!-- 8. Today's Sales -->
+          <div class="kpi-card kpi-green">
+            <div class="kpi-top">
+              <span class="kpi-title">Today's Sales</span>
+              <div class="kpi-icon icon-green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiTodaysSales">₹0</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend trend-up">Active routes</span>
+              <span class="kpi-period">today's dispatched orders</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic FMCG Business Insights Section -->
+        <section class="insights-section">
+          <div class="insights-header">
+            <h2 class="insights-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 22v-4"/><path d="m19.07 19.07-2.83-2.83"/><path d="M22 12h-4"/><path d="m19.07 4.93-2.83 2.83"/></svg>
+              AI Distributor Intelligence & Market Insights
+            </h2>
+            <span class="badge badge-info">Real-time Rule Engine</span>
+          </div>
+          <div class="insights-grid" id="insightsGrid">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+
+        <!-- Primary Charts Grid: Sales vs Purchases vs Profit & Sales by Area -->
+        <section class="charts-grid-primary">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">Revenue, Purchases & Gross Profit Trend</h3>
+                <span class="chart-subtitle">Monthly financial trajectory (Jan - Dec 2026)</span>
+              </div>
+              <span class="badge badge-neutral">FY 2026-27</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="salesTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">Sales By Territory / Area</h3>
+                <span class="chart-subtitle">Revenue distribution across retail zones</span>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="salesByAreaChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Secondary Charts Grid: Top Products, Payment Status, Inventory Health -->
+        <section class="charts-grid-secondary">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Top Moving FMCG Products</h3>
+            </div>
+            <div class="chart-container">
+              <canvas id="topProductsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Retailer Payment Status</h3>
+            </div>
+            <div class="chart-container">
+              <canvas id="paymentStatusChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Inventory Health Breakdown</h3>
+            </div>
+            <div class="chart-container">
+              <canvas id="inventoryHealthChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Activity Tables: Recent Sales & Scanned Purchase Bills -->
+        <section class="dashboard-tables-grid">
+          <!-- Recent Sales Invoices -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <h3 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+                Recent Sales to Retailers
+              </h3>
+              <a href="sales.html" class="btn btn-secondary btn-sm">View All &rarr;</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Retailer / Area</th>
+                    <th>Date</th>
+                    <th class="text-right">Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentSalesTbody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Recent Purchase Invoices -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <h3 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+                Recent Scanned Purchase Bills
+              </h3>
+              <a href="purchases.html" class="btn btn-secondary btn-sm">View All &rarr;</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Bill No</th>
+                    <th>Supplier / City</th>
+                    <th>Date</th>
+                    <th class="text-right">Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentPurchasesTbody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

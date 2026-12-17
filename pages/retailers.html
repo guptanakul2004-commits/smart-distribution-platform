@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retailers & Credit Ledger - FMCG Retail Analytics</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="mainTopbar"></header>
+
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">Retailers Directory & Credit Ledger</h1>
+            <p class="page-subtitle">Manage customer shop profiles, credit limits, outstanding balances, and financial passbooks</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" id="btnOpenAddRetailerModal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              Add New Retailer
+            </button>
+          </div>
+        </div>
+
+        <!-- Retailers KPI Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Total Retailers</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-main);" id="statRetailersCount">0</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Lifetime Purchases</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--primary);" id="statRetailersPurchased">₹0</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Payments Collected</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--success);" id="statRetailersPaid">₹0</div>
+          </div>
+          <div class="card" style="padding: 16px;">
+            <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Market Credit Outstanding</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--danger);" id="statRetailersOutstanding">₹0</div>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <div class="table-search-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" class="table-search-input" id="searchRetailers" placeholder="Search shop name, owner, area, mobile...">
+              </div>
+            </div>
+            <div class="table-toolbar-right">
+              <select class="filter-select" id="filterRetailerArea">
+                <option value="">All Territories</option>
+                <option value="Orai">Orai</option>
+                <option value="Jalaun">Jalaun</option>
+                <option value="Jhansi">Jhansi</option>
+                <option value="Konch">Konch</option>
+                <option value="Rath">Rath</option>
+                <option value="Kalpi">Kalpi</option>
+                <option value="Maudaha">Maudaha</option>
+              </select>
+              <select class="filter-select" id="filterDueStatus">
+                <option value="">All Balances</option>
+                <option value="due">With Pending Due</option>
+                <option value="clear">Fully Cleared (₹0)</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnExportRetailersCSV">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="retailersTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="id">ID</th>
+                  <th class="sortable" data-sort="shop">Shop Name & Owner</th>
+                  <th class="sortable" data-sort="area">Area</th>
+                  <th>Mobile Phone</th>
+                  <th class="text-right sortable" data-sort="purchases">Total Purchases</th>
+                  <th class="text-right sortable" data-sort="paid">Total Paid</th>
+                  <th class="text-right sortable" data-sort="outstanding">Outstanding Due</th>
+                  <th>Credit Limit</th>
+                  <th>Last Purchase</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="retailersTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <span id="retailersCountDisplay">Showing 0 retailers</span>
+            <div class="pagination-controls" id="retailersPagination"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Retailer Profile & Financial Ledger Modal -->
+  <div class="modal-overlay" id="retailerProfileModal">
+    <div class="modal-container modal-xl">
+      <div class="modal-header">
+        <h3 class="modal-title" id="retailerProfileTitle">Retailer Account & Financial Ledger</h3>
+        <button class="btn-modal-close" onclick="closeModal('retailerProfileModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="retailerProfileContent">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('retailerProfileModal')">Close</button>
+        <button type="button" class="btn btn-success" id="btnRecordPaymentFromProfile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Record Payment Receipt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Retailer Modal -->
+  <div class="modal-overlay" id="addRetailerModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Register New Retailer Account</h3>
+        <button class="btn-modal-close" onclick="closeModal('addRetailerModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="addRetailerForm">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Shop / Business Name <span class="required">*</span></label>
+              <input type="text" class="form-input" id="newRetShop" placeholder="e.g. Gupta General Store" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Proprietor / Owner Name <span class="required">*</span></label>
+              <input type="text" class="form-input" id="newRetOwner" placeholder="e.g. Rameshwar Gupta" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Mobile Number <span class="required">*</span></label>
+              <input type="tel" class="form-input" id="newRetPhone" placeholder="+91 98381 22334" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Territory / Area <span class="required">*</span></label>
+              <select class="form-select" id="newRetArea" required>
+                <option value="Orai">Orai</option>
+                <option value="Jalaun">Jalaun</option>
+                <option value="Jhansi">Jhansi</option>
+                <option value="Konch">Konch</option>
+                <option value="Rath">Rath</option>
+                <option value="Kalpi">Kalpi</option>
+                <option value="Maudaha">Maudaha</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Credit Limit (₹)</label>
+              <input type="number" class="form-input" id="newRetLimit" value="40000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">GSTIN (Optional)</label>
+              <input type="text" class="form-input" id="newRetGstin" placeholder="e.g. 09AAHPG2233R1Z4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Shop Address</label>
+            <textarea class="form-textarea" id="newRetAddress" placeholder="e.g. Near Bus Stand, Main Market..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addRetailerModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveNewRetailer">Register Retailer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/retailers.js"></script>
+</body>
+</html>

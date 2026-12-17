@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Purchase Bill Scanner - FMCG Retail Analytics</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <!-- Topbar -->
+      <header class="topbar" id="mainTopbar"></header>
+
+      <!-- Content Body -->
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">AI Purchase Bill Scanner</h1>
+            <p class="page-subtitle">Digitize supplier purchase invoices, auto-match product catalog, and synchronize godown inventory.</p>
+          </div>
+          <div class="page-actions">
+            <span class="badge badge-success" style="font-size: 12px; padding: 6px 12px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              OCR Engine v2.4 Active
+            </span>
+          </div>
+        </div>
+
+        <!-- KPI Pill Strip -->
+        <div style="display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap;">
+          <div class="card" style="padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px;">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+            </div>
+            <div>
+              <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Bills Scanned</div>
+              <div style="font-size: 18px; font-weight: 800; color: var(--text-main);" id="billsScannedCount">24 Invoices</div>
+            </div>
+          </div>
+          <div class="card" style="padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px;">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--success-light); color: var(--success); display: flex; align-items: center; justify-content: center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Extraction Accuracy</div>
+              <div style="font-size: 18px; font-weight: 800; color: var(--success);">98.4% Avg</div>
+            </div>
+          </div>
+          <div class="card" style="padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px;">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--purple-light); color: var(--purple); display: flex; align-items: center; justify-content: center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Time Saved</div>
+              <div style="font-size: 18px; font-weight: 800; color: var(--purple);">18.5 Hours</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Upload Section -->
+        <section class="scanner-upload-card" id="scannerUploadCard">
+          <div class="scanner-dropzone" id="scannerDropzone">
+            <input type="file" id="billFileInput" accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;">
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" x2="12" y1="3" y2="15"/>
+              </svg>
+            </div>
+            <h3 class="dropzone-title">Upload Purchase Bill Photo or PDF</h3>
+            <p class="dropzone-desc">Drag & drop your manufacturer invoice here, take a photo from phone, or click to browse</p>
+            <div class="dropzone-formats">
+              <span class="format-pill">JPG</span>
+              <span class="format-pill">PNG</span>
+              <span class="format-pill">PDF</span>
+              <span class="format-pill">WEBP</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnBrowseFile" style="margin-top: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              Select Invoice File
+            </button>
+          </div>
+
+          <!-- Sample Invoices Preset Testing Bar -->
+          <div class="sample-bills-section">
+            <div class="sample-bills-title">Or test instantly with pre-configured manufacturer invoices:</div>
+            <div class="sample-bills-grid">
+              <button type="button" class="sample-bill-btn" data-preset="preset-badshah">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span class="sample-bill-name">Badshah Foods (Tax Invoice)</span>
+                  <span class="badge badge-success">High Confidence</span>
+                </div>
+                <span class="sample-bill-meta">Inv #BF-10350 • 4 FMCG items (Toast & Rusk) • ₹53,440</span>
+              </button>
+
+              <button type="button" class="sample-bill-btn" data-preset="preset-kanpur">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span class="sample-bill-name">Kanpur Bakery Hub</span>
+                  <span class="badge badge-info">Mixed Categories</span>
+                </div>
+                <span class="sample-bill-meta">Inv #KBH-9122 • Cream Rolls & Cookies • ₹39,800</span>
+              </button>
+
+              <button type="button" class="sample-bill-btn" data-preset="preset-duplicate">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span class="sample-bill-name">Duplicate Invoice Test</span>
+                  <span class="badge badge-danger">Duplicate Test</span>
+                </div>
+                <span class="sample-bill-meta">Inv #BF-10245 • Already exists in database!</span>
+              </button>
+
+              <button type="button" class="sample-bill-btn" data-preset="preset-unknown">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span class="sample-bill-name">New Product Detection</span>
+                  <span class="badge badge-warning">Uncataloged SKU</span>
+                </div>
+                <span class="sample-bill-meta">Inv #ACCS-8109 • Contains uncataloged FMCG item</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. OCR Animated Processing State -->
+        <section class="ocr-progress-card" id="ocrProcessingCard">
+          <div class="ocr-spinner"></div>
+          <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Processing Bill with AI OCR...</h3>
+          <p style="font-size: 13px; color: var(--text-muted);">Please hold on while computer vision parses invoice tables and HSN codes</p>
+
+          <div class="ocr-steps-list">
+            <div class="ocr-step-item" id="step1">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>1. Reading bill document & preprocessing image</span>
+            </div>
+            <div class="ocr-step-item" id="step2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>2. Detecting text bounding boxes & table grid</span>
+            </div>
+            <div class="ocr-step-item" id="step3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>3. Identifying supplier, GSTIN & invoice metadata</span>
+            </div>
+            <div class="ocr-step-item" id="step4">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>4. Normalizing FMCG products & matching SKU catalog</span>
+            </div>
+            <div class="ocr-step-item" id="step5">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>5. Reconciling CGST, SGST & grand total math</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Review Interface (Split Screen) -->
+        <section class="bill-review-container" id="billReviewContainer">
+          <!-- Confidence & Notice Bar -->
+          <div class="confidence-header-bar" id="confidenceBar">
+            <div class="confidence-score">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span id="confidenceText">High Confidence OCR Extraction (98.6%)</span>
+            </div>
+            <span style="font-size: 12px; color: var(--text-muted);">Please review all extracted values before saving into inventory.</span>
+          </div>
+
+          <!-- Duplicate Alert Warning Banner (Dynamic) -->
+          <div class="duplicate-warning-banner" id="duplicateWarningBanner" style="display: none;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+              <div>
+                <strong>Duplicate Invoice Detected:</strong>
+                <span id="duplicateWarningText">Invoice already exists in database.</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCancelDuplicate">Cancel</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnIgnoreDuplicate">Continue Anyway</button>
+            </div>
+          </div>
+
+          <div class="review-split-grid">
+            <!-- Left Pane: Visual Scanned Document -->
+            <div class="bill-preview-pane">
+              <div class="preview-toolbar">
+                <span style="font-weight: 600;" id="previewDocTitle">TAX INVOICE PREVIEW</span>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnZoomIn" style="padding: 2px 8px; font-size: 11px;">+</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnZoomOut" style="padding: 2px 8px; font-size: 11px;">-</button>
+                </div>
+              </div>
+              <div class="preview-canvas-wrapper" id="previewCanvasWrapper">
+                <div class="bill-scanned-document" id="billScannedDoc">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Pane: Editable Structured Review Form -->
+            <div class="bill-form-pane">
+              <!-- Header Info Card -->
+              <div class="review-card">
+                <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  Invoice & Supplier Metadata
+                </h3>
+
+                <div class="form-grid-3">
+                  <div class="form-group">
+                    <label class="form-label">Supplier / Manufacturer <span class="required">*</span></label>
+                    <select class="form-select" id="reviewSupplierSelect"></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Invoice Number <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="reviewInvoiceNumber" placeholder="e.g. BF-10245">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Invoice Date <span class="required">*</span></label>
+                    <input type="date" class="form-input" id="reviewInvoiceDate">
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="form-group">
+                    <label class="form-label">Supplier GSTIN</label>
+                    <input type="text" class="form-input" id="reviewSupplierGstin" placeholder="09AABCB1234F1Z5">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Payment Due Date</label>
+                    <input type="date" class="form-input" id="reviewDueDate">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Payment Status</label>
+                    <select class="form-select" id="reviewPaymentStatus">
+                      <option value="pending">Credit (Pending)</option>
+                      <option value="partial">Partially Paid</option>
+                      <option value="paid">Fully Paid</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Product Line Items Card -->
+              <div class="review-card">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                  <h3 style="font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                    Extracted Product Line Items
+                  </h3>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnAddReviewRow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                    Add Missing Item
+                  </button>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="review-items-table" id="reviewItemsTable">
+                    <thead>
+                      <tr>
+                        <th style="min-width: 220px;">Product Name & Catalog Match</th>
+                        <th style="width: 80px;">HSN</th>
+                        <th style="width: 80px;">Qty</th>
+                        <th style="width: 75px;">Unit</th>
+                        <th style="width: 90px;">Rate (₹)</th>
+                        <th style="width: 70px;">Disc %</th>
+                        <th style="width: 70px;">GST %</th>
+                        <th style="width: 100px; text-align: right;">Total (₹)</th>
+                        <th style="width: 40px;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="reviewItemsBody">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Totals & Calculations Grid -->
+                <div class="review-totals-grid">
+                  <div class="form-group">
+                    <label class="form-label">Distributor Notes & Remarks</label>
+                    <textarea class="form-textarea" id="reviewNotes" placeholder="Add optional warehouse notes, batch details, or delivery vehicle number..."></textarea>
+                  </div>
+                  <div class="totals-breakdown-card">
+                    <div class="total-row">
+                      <span>Subtotal (Taxable Amount):</span>
+                      <strong id="reviewSubtotalText">₹0.00</strong>
+                    </div>
+                    <div class="total-row">
+                      <span>Total Trade Discount:</span>
+                      <span id="reviewDiscountText" style="color: var(--danger);">-₹0.00</span>
+                    </div>
+                    <div class="total-row">
+                      <span>CGST:</span>
+                      <span id="reviewCgstText">₹0.00</span>
+                    </div>
+                    <div class="total-row">
+                      <span>SGST:</span>
+                      <span id="reviewSgstText">₹0.00</span>
+                    </div>
+                    <div class="total-row grand-total">
+                      <span>Grand Total:</span>
+                      <span id="reviewGrandTotalText" style="color: var(--primary);">₹0.00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Footer -->
+              <div class="review-action-footer">
+                <button type="button" class="btn btn-secondary" id="btnCancelReview">Cancel & Reset</button>
+                <button type="button" class="btn btn-secondary" id="btnSaveDraft">Save as Draft</button>
+                <button type="button" class="btn btn-success btn-lg" id="btnConfirmPurchase">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Confirm & Update Stock
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Quick Add New Product Modal -->
+  <div class="modal-overlay" id="quickAddProductModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+          Quick Add Product to Catalog
+        </h3>
+        <button class="btn-modal-close" onclick="closeModal('quickAddProductModal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="quickAddProductForm">
+          <input type="hidden" id="modalTargetRowIndex">
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label">Product Name <span class="required">*</span></label>
+            <input type="text" class="form-input" id="modalProductName" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-select" id="modalProductCategory">
+                <option value="Toast">Toast</option>
+                <option value="Cream Roll">Cream Roll</option>
+                <option value="Biscuits">Biscuits</option>
+                <option value="Cookies">Cookies</option>
+                <option value="Namkeen">Namkeen</option>
+                <option value="Bakery">Bakery</option>
+                <option value="Beverages">Beverages</option>
+                <option value="Snacks">Snacks</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Brand</label>
+              <input type="text" class="form-input" id="modalProductBrand" value="Badshah">
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label">Pack Size</label>
+              <input type="text" class="form-input" id="modalProductPack" value="150g">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Unit</label>
+              <select class="form-select" id="modalProductUnit">
+                <option value="Pkt">Pkt</option>
+                <option value="Box">Box</option>
+                <option value="Pcs">Pcs</option>
+                <option value="Jar">Jar</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">GST Rate %</label>
+              <input type="number" class="form-input" id="modalProductGst" value="5">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Purchase Price (₹)</label>
+              <input type="number" step="0.01" class="form-input" id="modalProductCost" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Selling Price to Retailer (₹)</label>
+              <input type="number" step="0.01" class="form-input" id="modalProductSelling" required>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('quickAddProductModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveQuickProduct">Add & Link Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Confirmation Modal -->
+  <div class="modal-overlay" id="purchaseSuccessModal">
+    <div class="modal-container" style="max-width: 500px; text-align: center;">
+      <div class="modal-body" style="padding: 36px 24px;">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--success-light); color: var(--success); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">Purchase Bill Confirmed!</h3>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px;" id="successModalDesc">
+          Invoice has been added to purchases. Stock inventory, supplier ledger, and financial metrics have been automatically synchronized.
+        </p>
+
+        <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 14px; text-align: left; font-size: 12.5px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Invoice Number:</span>
+            <strong id="successInvoiceNo">-</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Supplier:</span>
+            <strong id="successSupplierName">-</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Grand Total:</span>
+            <strong style="color: var(--primary);" id="successAmount">-</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Inventory Updated:</span>
+            <span class="badge badge-success">✓ Stock Increased</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="inventory.html" class="btn btn-primary">Check Updated Inventory</a>
+          <a href="purchases.html" class="btn btn-secondary">View Purchases Register</a>
+          <button type="button" class="btn btn-secondary" onclick="window.resetBillScannerUI()">Scan Another Bill</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/bill-scanner.js"></script>
+</body>
+</html>

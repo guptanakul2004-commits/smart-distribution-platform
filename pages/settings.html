@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings & System Audit Trail - FMCG Retail Analytics</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/tables.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="mainSidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="mainTopbar"></header>
+
+      <main class="content-body">
+        <div class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title">Platform Settings & Audit Logs</h1>
+            <p class="page-subtitle">Configure dealership metadata, multi-distributor routing, data backups, and security audit trail</p>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
+          <!-- 1. Business Profile Settings -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                Distributor Dealership Profile
+              </h3>
+              <span class="badge badge-success">Active Hub</span>
+            </div>
+            <form id="businessProfileForm">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Business Dealership Name</label>
+                  <input type="text" class="form-input" id="cfgBizName">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Parent FMCG Brand</label>
+                  <input type="text" class="form-input" id="cfgBrand">
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Operating Territory Hub</label>
+                  <select class="form-select" id="cfgTerritory">
+                    <option value="Orai Hub (Bundelkhand)">Orai Hub (Jalaun District)</option>
+                    <option value="Jhansi Hub (Bundelkhand)">Jhansi Regional Hub</option>
+                    <option value="Kanpur Sub-Distribution">Kanpur Central Depot</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">GSTIN Number</label>
+                  <input type="text" class="form-input" id="cfgGstin">
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Contact Mobile</label>
+                  <input type="text" class="form-input" id="cfgPhone">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Invoice Prefix</label>
+                  <input type="text" class="form-input" id="cfgPrefix">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:16px;">
+                <label class="form-label">Godown Address</label>
+                <textarea class="form-textarea" id="cfgAddress" style="min-height:60px;"></textarea>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnSaveBusinessSettings">Save Dealership Profile</button>
+            </form>
+          </div>
+
+          <!-- 2. Data Management & Backend Connection -->
+          <div style="display:flex; flex-direction:column; gap:24px;">
+            <!-- Data Backup & Reset -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  Data Backup & Reset
+                </h3>
+              </div>
+              <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+                All distributor products, inventory records, retailers, purchase invoices, and sales ledgers are stored in local storage and can be backed up as JSON.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" id="btnExportJSON">Download JSON Backup</button>
+                <button type="button" class="btn btn-secondary" id="btnImportJSON">Import Backup</button>
+                <input type="file" id="importJsonFileInput" accept=".json" style="display:none;">
+                <button type="button" class="btn btn-danger" id="btnResetDemoData">Reset Demo Data</button>
+              </div>
+            </div>
+
+            <!-- FastAPI & OCR Pipeline Settings -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 22v-4"/><path d="m19.07 19.07-2.83-2.83"/><path d="M22 12h-4"/><path d="m19.07 4.93-2.83 2.83"/></svg>
+                  FastAPI & OCR Backend Endpoint
+                </h3>
+                <span class="badge badge-info">Architecture Ready</span>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">FastAPI REST Server URL</label>
+                  <input type="text" class="form-input" id="cfgFastApiUrl" value="http://localhost:8000/api/v1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">OCR Document AI Engine</label>
+                  <select class="form-select" id="cfgOcrEngine">
+                    <option value="simulated">Frontend Simulated OCR (Active)</option>
+                    <option value="tesseract">Tesseract-OCR / PyTesseract</option>
+                    <option value="paddleocr">PaddleOCR v2.6</option>
+                    <option value="google_docai">Google Cloud Document AI</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnTestApiConnection">
+                  Ping FastAPI Backend Status
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. System Audit Trail Log -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <h3 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+              Distributor Security Audit Trail Log
+            </h3>
+            <span class="badge badge-neutral" id="auditCountBadge">0 Recorded Events</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>User / Role</th>
+                  <th>Action</th>
+                  <th>Module</th>
+                  <th>Reference</th>
+                  <th>Audit Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsTbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initApp('settings');
+      loadSettings();
+      renderAuditLogs();
+
+      document.getElementById('btnSaveBusinessSettings')?.addEventListener('click', saveBusinessSettings);
+      document.getElementById('btnResetDemoData')?.addEventListener('click', handleResetDemo);
+      document.getElementById('btnExportJSON')?.addEventListener('click', handleExportJSON);
+
+      const importBtn = document.getElementById('btnImportJSON');
+      const fileInput = document.getElementById('importJsonFileInput');
+      importBtn?.addEventListener('click', () => fileInput.click());
+      fileInput?.addEventListener('change', handleImportJSON);
+
+      document.getElementById('btnTestApiConnection')?.addEventListener('click', () => {
+        window.showToast('Pinging FastAPI endpoint http://localhost:8000/api/v1... [Architecture ready for Phase 6]', 'info');
+      });
+    });
+
+    function loadSettings() {
+      const s = window.dataStore.getSettings();
+      document.getElementById('cfgBizName').value = s.businessName || '';
+      document.getElementById('cfgBrand').value = s.parentBrand || '';
+      document.getElementById('cfgTerritory').value = s.areaHub || 'Orai Hub (Bundelkhand)';
+      document.getElementById('cfgGstin').value = s.gstin || '';
+      document.getElementById('cfgPhone').value = s.phone || '';
+      document.getElementById('cfgPrefix').value = s.invoicePrefix || 'MST-';
+      document.getElementById('cfgAddress').value = s.address || '';
+    }
+
+    function saveBusinessSettings() {
+      const updates = {
+        businessName: document.getElementById('cfgBizName').value.trim(),
+        parentBrand: document.getElementById('cfgBrand').value.trim(),
+        areaHub: document.getElementById('cfgTerritory').value,
+        gstin: document.getElementById('cfgGstin').value.trim(),
+        phone: document.getElementById('cfgPhone').value.trim(),
+        invoicePrefix: document.getElementById('cfgPrefix').value.trim(),
+        address: document.getElementById('cfgAddress').value.trim()
+      };
+      window.dataStore.updateSettings(updates);
+      window.showToast('Dealership profile settings updated!', 'success');
+      setTimeout(() => window.location.reload(), 400);
+    }
+
+    function renderAuditLogs() {
+      const tbody = document.getElementById('auditLogsTbody');
+      if (!tbody) return;
+
+      const logs = window.dataStore.getAuditLogs();
+      document.getElementById('auditCountBadge').textContent = `${logs.length} Recorded Events`;
+
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px;">No audit logs recorded yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td style="font-size:12px; color:var(--text-muted);">${l.timestamp}</td>
+          <td><strong>${l.user}</strong></td>
+          <td><span class="badge badge-neutral">${l.action}</span></td>
+          <td><span class="badge badge-primary">${l.module}</span></td>
+          <td><strong style="color:var(--primary); font-family:monospace;">${l.reference}</strong></td>
+          <td style="font-size:12px;">${l.details}</td>
+        </tr>
+      `).join('');
+    }
+
+    function handleResetDemo() {
+      if (confirm('Are you sure you want to reset all data back to original realistic FMCG demo data? All temporary records will be restored to seed values.')) {
+        window.dataStore.resetToDefaults();
+        window.showToast('Demo data restored successfully!', 'success');
+        setTimeout(() => window.location.reload(), 500);
+      }
+    }
+
+    function handleExportJSON() {
+      const json = window.dataStore.exportBackupJSON();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Badshah_DMS_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      window.showToast('Backup JSON downloaded successfully!', 'success');
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const ok = window.dataStore.importBackupJSON(event.target.result);
+        if (ok) {
+          window.showToast('Database backup imported successfully!', 'success');
+          setTimeout(() => window.location.reload(), 500);
+        } else {
+          window.showToast('Failed to parse backup JSON file.', 'danger');
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
