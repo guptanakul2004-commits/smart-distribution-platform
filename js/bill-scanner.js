@@ -204,7 +204,7 @@
   function handleUploadedFile(file) {
     if (!file) return;
 
-    window.showToast(`Uploaded ${file.name}. Initializing OCR Engine...`, 'info');
+    window.showToast(`Uploaded ${file.name}. Starting OCR demonstration...`, 'info');
 
     // Create a synthesized invoice based on the file name or default template
     const synthesizedData = {
@@ -262,7 +262,7 @@
     setTimeout(() => {
       progressCard.classList.remove('active');
       renderBillReviewScreen(currentExtractedData);
-      window.showToast('OCR extraction completed! Review data below.', 'success');
+      window.showToast('Simulated extraction complete — verify and replace demo values.', 'success');
     }, 2200);
   }
 

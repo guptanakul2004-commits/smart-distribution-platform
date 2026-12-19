@@ -1,0 +1,5 @@
+Revenue = SUMX(Sales, Sales[quantity] * Sales[unit_price])
+Cost = SUMX(Sales, Sales[quantity] * Sales[unit_cost])
+Gross Profit = [Revenue] - [Cost]
+Margin % = DIVIDE([Gross Profit], [Revenue], 0)
+Units Sold = SUM(Sales[quantity])

@@ -309,10 +309,10 @@ const DEFAULT_EXPENSES = [
 ];
 
 const DEFAULT_AUDIT_LOGS = [
-  { id: 'AUD-001', timestamp: '2026-10-15 17:30', user: 'Nakul Sharma (Admin)', action: 'Recorded Sale', module: 'Sales', reference: 'MST-2026-005', details: 'Sale of ₹22,620 to Agrawal Bakery & Sweets' },
-  { id: 'AUD-002', timestamp: '2026-10-15 16:45', user: 'Nakul Sharma (Admin)', action: 'Received Payment', module: 'Payments', reference: 'PAY-001', details: '₹22,620 received from Agrawal Bakery via UPI' },
-  { id: 'AUD-003', timestamp: '2026-10-12 11:20', user: 'Nakul Sharma (Admin)', action: 'Scanned Purchase Bill', module: 'Bill Scanner', reference: 'BF-10312', details: 'Extracted & confirmed purchase bill from Badshah Foods (₹51,900)' },
-  { id: 'AUD-004', timestamp: '2026-10-08 14:15', user: 'Nakul Sharma (Admin)', action: 'Stock Adjustment', module: 'Inventory', reference: 'PRD-0001', details: 'Damaged stock recorded (10 pkts in transit)' }
+  { id: 'AUD-001', timestamp: '2026-10-15 17:30', user: 'Nakul Gupta (Admin)', action: 'Recorded Sale', module: 'Sales', reference: 'MST-2026-005', details: 'Sale of ₹22,620 to Agrawal Bakery & Sweets' },
+  { id: 'AUD-002', timestamp: '2026-10-15 16:45', user: 'Nakul Gupta (Admin)', action: 'Received Payment', module: 'Payments', reference: 'PAY-001', details: '₹22,620 received from Agrawal Bakery via UPI' },
+  { id: 'AUD-003', timestamp: '2026-10-12 11:20', user: 'Nakul Gupta (Admin)', action: 'Scanned Purchase Bill', module: 'Bill Scanner', reference: 'BF-10312', details: 'Extracted & confirmed purchase bill from Badshah Foods (₹51,900)' },
+  { id: 'AUD-004', timestamp: '2026-10-08 14:15', user: 'Nakul Gupta (Admin)', action: 'Stock Adjustment', module: 'Inventory', reference: 'PRD-0001', details: 'Damaged stock recorded (10 pkts in transit)' }
 ];
 
 const DEFAULT_SETTINGS = {
@@ -403,7 +403,7 @@ class DataStore {
 
   addProduct(product) {
     const products = this.getProducts();
-    const newId = 'PRD-' + String(products.length + 1).padStart(4, '0');
+    const newId = 'PRD-' + crypto.randomUUID();
     const newProduct = {
       id: product.id || newId,
       name: product.name,
@@ -510,7 +510,7 @@ class DataStore {
 
   addRetailer(retailer) {
     const retailers = this.getRetailers();
-    const newId = 'RET-' + String(retailers.length + 1).padStart(3, '0');
+    const newId = 'RET-' + crypto.randomUUID();
     const newRetailer = {
       id: retailer.id || newId,
       shopName: retailer.shopName,
@@ -613,7 +613,7 @@ class DataStore {
 
   addSupplier(supplier) {
     const suppliers = this.getSuppliers();
-    const newId = 'SUP-' + String(suppliers.length + 1).padStart(3, '0');
+    const newId = 'SUP-' + crypto.randomUUID();
     const newSupplier = {
       id: supplier.id || newId,
       name: supplier.name,
@@ -669,7 +669,7 @@ class DataStore {
 
   addPurchase(purchaseData) {
     const purchases = this.getPurchases();
-    const newId = 'PUR-' + new Date().getFullYear() + '-' + String(purchases.length + 1).padStart(3, '0');
+    const newId = 'PUR-' + new Date().getFullYear() + '-' + crypto.randomUUID();
     
     const newPurchase = {
       id: newId,
@@ -788,9 +788,9 @@ class DataStore {
 
   addSale(saleData) {
     const sales = this.getSales();
-    const newId = 'SAL-' + new Date().getFullYear() + '-' + String(sales.length + 1).padStart(3, '0');
+    const newId = 'SAL-' + new Date().getFullYear() + '-' + crypto.randomUUID();
     const invoicePrefix = (this.getSettings().invoicePrefix || 'MST-') + new Date().getFullYear() + '-';
-    const invoiceNumber = saleData.invoiceNumber || (invoicePrefix + String(sales.length + 1).padStart(3, '0'));
+    const invoiceNumber = saleData.invoiceNumber || (invoicePrefix + crypto.randomUUID());
 
     const grandTotal = Number(saleData.grandTotal) || 0;
     const paidAmount = Number(saleData.paidAmount) || 0;
@@ -907,7 +907,7 @@ class DataStore {
 
   addPayment(paymentData, updateParty = true) {
     const payments = this.getPayments();
-    const newId = 'PAY-' + String(payments.length + 1).padStart(3, '0');
+    const newId = 'PAY-' + crypto.randomUUID();
     const payment = {
       id: newId,
       date: paymentData.date || new Date().toISOString().split('T')[0],
@@ -954,7 +954,7 @@ class DataStore {
 
   addExpense(expenseData) {
     const expenses = this.getExpenses();
-    const newId = 'EXP-' + String(expenses.length + 1).padStart(3, '0');
+    const newId = 'EXP-' + crypto.randomUUID();
     const newExpense = {
       id: newId,
       date: expenseData.date || new Date().toISOString().split('T')[0],
@@ -985,9 +985,9 @@ class DataStore {
       minute: '2-digit'
     });
     const log = {
-      id: 'AUD-' + String(logs.length + 1).padStart(3, '0'),
+      id: 'AUD-' + crypto.randomUUID(),
       timestamp: dateStr,
-      user: 'Nakul Sharma (Admin)',
+      user: 'Nakul Gupta (Admin)',
       action: action,
       module: module,
       reference: reference || '-',
@@ -1051,7 +1051,7 @@ class DataStore {
       }
     });
 
-    const grossProfit = Math.max(0, totalSales - totalCOGS);
+    const grossProfit = totalSales - totalCOGS;
     const totalExpenses = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
     const netProfit = grossProfit - totalExpenses;
 
