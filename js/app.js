@@ -107,7 +107,7 @@
         <div class="user-snippet">
           <div class="user-avatar">NS</div>
           <div class="user-details">
-            <span class="user-name">Nakul Sharma</span>
+            <span class="user-name">Nakul Gupta</span>
             <span class="user-role">Orai Hub Admin</span>
           </div>
         </div>
@@ -348,7 +348,7 @@
             </div>
             <div>
               <div class="ai-header-name">VyaparAI Assistant</div>
-              <div class="ai-header-status">Live Connected to Distributor DB</div>
+              <div class="ai-header-status">Rule-based assistant · Browser demo data</div>
             </div>
           </div>
           <button class="btn-modal-close" id="btnCloseAiChat" style="color:#fff;">
@@ -425,7 +425,7 @@
     // Typing placeholder
     const typing = document.createElement('div');
     typing.className = 'ai-msg bot';
-    typing.innerHTML = '<em>Querying database & calculating metrics...</em>';
+    typing.innerHTML = '<em>Calculating demo metrics...</em>';
     chatBody.appendChild(typing);
     chatBody.scrollTop = chatBody.scrollHeight;
 
